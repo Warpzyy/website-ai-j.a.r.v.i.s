@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROBSTAT LAB · Probability Distribution Laboratory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- ========== REL NAVIGASI ========== -->
+  <aside class="rail">
+    <a class="brand" href="#dashboard">
+      <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
+        <path d="M2 29 C14 29 16 4 24 4 S34 29 46 29" />
+        <line x1="24" y1="4" x2="24" y2="29" />
+        <line x1="0" y1="29" x2="48" y2="29" />
+      </svg>
+      <span><strong>PROBSTAT LAB</strong><small>Probability Distribution Laboratory</small></span>
+    </a>
+    <button class="rail-toggle" id="railToggle" type="button" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav id="mainNav">
+      <a href="#dashboard"><i>μ</i>Dashboard</a>
+      <a href="#diskrit"><i>Σ</i>Distribusi Diskrit</a>
+      <a href="#kontinu"><i>∫</i>Distribusi Kontinu</a>
+      <a href="#kalkulator"><i>P</i>Kalkulator Probabilitas</a>
+      <a href="#simulasi"><i>n→∞</i>Simulasi Distribusi</a>
+      <a href="#ai"><i>✦</i>J.A.R.V.I.S</a>
+      <a href="#panduan"><i>§</i>Panduan Pembelajaran</a>
+      <a href="#tentang"><i>ⓘ</i>Tentang Aplikasi</a>
+    </nav>
+  </aside>
+
+  <main>
+    <p class="global-error" id="globalError" role="alert" hidden></p>
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="view" id="view-dashboard">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>PROBSTAT LAB</h1>
+          <p class="tagline">Explore Probability, Understand Statistics.</p>
+          <p>Laboratorium belajar distribusi probabilitas: hitung, lihat grafiknya, buktikan lewat simulasi, lalu tanyakan ke AI.</p>
+          <a class="btn btn-accent" href="#kalkulator">Mulai kalkulasi</a>
+        </div>
+        <figure class="hero-plot">
+          <div id="heroChart" class="chart chart-hero"></div>
+          <figcaption>Normal baku: luas yang diarsir adalah P(−1 ≤ X ≤ 1)</figcaption>
+        </figure>
+      </div>
+
+      <h2>Delapan distribusi</h2>
+      <div class="index-columns">
+        <div>
+          <h3 class="column-title">Diskrit <small>PMF · nilai dapat dicacah</small></h3>
+          <ol class="specimen" id="dashDiscrete"></ol>
+        </div>
+        <div>
+          <h3 class="column-title">Kontinu <small>PDF · nilai berupa selang</small></h3>
+          <ol class="specimen" id="dashContinuous"></ol>
+        </div>
+      </div>
+
+      <h2>Alur percobaan</h2>
+      <ol class="pipeline">
+        <li><a href="#kalkulator"><b>Hitung</b><span>rumus, substitusi, dan langkah</span></a></li>
+        <li><a href="#kalkulator"><b>Amati</b><span>grafik PMF, PDF, dan CDF</span></a></li>
+        <li><a href="#simulasi"><b>Buktikan</b><span>simulasi acak vs teori</span></a></li>
+        <li><a href="#ai"><b>Pahami</b><span>rangkuman dan soal studi kasus</span></a></li>
+      </ol>
+    </section>
+
+    <!-- ========== DISKRIT & KONTINU ========== -->
+    <section class="view" id="view-diskrit">
+      <header class="view-head">
+        <h1>Distribusi Diskrit</h1>
+        <p>Peubah diskrit hanya bernilai tertentu (0, 1, 2, ...). Peluang satu titik dibaca dari PMF.</p>
+      </header>
+      <div class="catalog">
+        <div class="catalog-list" id="listDiscrete"></div>
+        <article class="datasheet" id="sheetDiscrete"></article>
+      </div>
+    </section>
+
+    <section class="view" id="view-kontinu">
+      <header class="view-head">
+        <h1>Distribusi Kontinu</h1>
+        <p>Peubah kontinu bernilai apa saja dalam selang. Peluang adalah luas di bawah kurva PDF.</p>
+      </header>
+      <div class="catalog">
+        <div class="catalog-list" id="listContinuous"></div>
+        <article class="datasheet" id="sheetContinuous"></article>
+      </div>
+    </section>
+
+    <!-- ========== KALKULATOR ========== -->
+    <section class="view" id="view-kalkulator">
+      <header class="view-head">
+        <h1>Kalkulator Probabilitas</h1>
+        <p>Angka dihitung oleh Python (SciPy) di server. Desimal boleh pakai titik atau koma.</p>
+      </header>
+      <div class="workbench">
+        <form class="panel params" id="calcForm" novalidate>
+          <label class="field"><span>Distribusi</span><select id="calcDist"></select></label>
+          <div id="calcParams"></div>
+          <label class="field"><span>Yang dicari</span><select id="calcMode"></select></label>
+          <div id="calcQuery"></div>
+          <button class="btn btn-accent" type="submit">Hitung</button>
+          <p class="form-error" id="calcError" role="alert" hidden></p>
+        </form>
+
+        <div class="output">
+          <p class="empty" id="calcEmpty">Isi parameter lalu tekan <b>Hitung</b>.</p>
+          <div id="calcResult" hidden>
+            <div class="readout">
+              <span class="readout-label" id="resLabel"></span>
+              <output id="resValue"></output>
+              <span class="readout-percent" id="resPercent"></span>
+            </div>
+            <dl class="stat-strip" id="resStats"></dl>
+
+            <div class="chart-head">
+              <h2>Grafik</h2>
+              <div class="switch" role="group" aria-label="Jenis grafik">
+                <button type="button" data-view="density" id="btnDensity" aria-pressed="true">PMF</button>
+                <button type="button" data-view="cdf" aria-pressed="false">CDF</button>
+              </div>
+            </div>
+            <div id="calcChart" class="chart"></div>
+
+            <h2>Rumus</h2>
+            <p class="formula" id="resFormula"></p>
+            <h2>Substitusi nilai</h2>
+            <p class="formula" id="resSubstitution"></p>
+            <p class="formula" id="resDensity" hidden></p>
+            <h2>Langkah penyelesaian</h2>
+            <ol class="notebook" id="resSteps"></ol>
+            <ul class="notes" id="resNotes"></ul>
+            <h2>Interpretasi</h2>
+            <p id="resInterpretation"></p>
+            <h2>Kesimpulan</h2>
+            <p class="conclusion" id="resConclusion"></p>
+            <div class="actions">
+              <button class="btn" type="button" data-go="simulasi">Simulasikan hasil ini</button>
+              <button class="btn" type="button" data-go="ai">Tanyakan ke J.A.R.V.I.S</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SIMULASI ========== -->
+    <section class="view" id="view-simulasi">
+      <header class="view-head">
+        <h1>Simulasi Distribusi</h1>
+        <p>Komputer mengulang percobaan secara acak. Makin banyak percobaan, hasilnya makin mendekati teori.</p>
+      </header>
+      <form class="control-bar" id="simForm" novalidate>
+        <label class="field"><span>Distribusi</span><select id="simDist"></select></label>
+        <div class="contents" id="simParams"></div>
+        <label class="field"><span>Kejadian yang diamati</span><select id="simMode"></select></label>
+        <div class="contents" id="simQuery"></div>
+        <label class="field"><span>Jumlah percobaan</span><input id="simTrials" type="number" value="1000" min="1" max="100000" step="1"></label>
+        <button class="btn btn-accent" type="submit">Jalankan simulasi</button>
+        <p class="form-error" id="simError" role="alert" hidden></p>
+      </form>
+
+      <p class="empty" id="simEmpty">Belum ada eksperimen. Tekan <b>Jalankan simulasi</b>.</p>
+      <div id="simResult" hidden>
+        <div class="meter">
+          <div><span>Percobaan berjalan</span><output id="simCount">0</output></div>
+          <div><span id="simEmpiricalLabel">Empiris</span><output id="simEmpirical">0</output></div>
+          <div><span>Teori</span><output id="simTheory">0</output></div>
+          <div class="meter-actions">
+            <button class="btn" type="button" id="simReplay">Putar ulang animasi</button>
+            <button class="btn" type="button" id="simAgain">Simulasi ulang (acak baru)</button>
+          </div>
+        </div>
+        <progress id="simProgress" max="1" value="0"></progress>
+
+        <h2>Frekuensi relatif (batang) vs teori (garis)</h2>
+        <div id="simChart" class="chart"></div>
+        <h2>Peluang kejadian mendekati teori</h2>
+        <div id="simConverge" class="chart chart-small"></div>
+
+        <h2>Ringkasan</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Besaran</th><th>Empiris</th><th>Teori</th></tr></thead>
+            <tbody id="simSummary"></tbody>
+          </table>
+        </div>
+        <p class="samples">30 sampel pertama: <span id="simSamples"></span></p>
+
+        <h2>Tabel frekuensi</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nilai / kelas</th><th>Frekuensi</th><th>Frekuensi relatif</th><th>Peluang teori</th></tr></thead>
+            <tbody id="simTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AI ========== -->
+    <section class="view" id="view-ai">
+      <header class="view-head">
+        <h1>J.A.R.V.I.S</h1>
+        <p>J.A.R.V.I.S menjelaskan dan membuat soal dari hasil hitunganmu. Perhitungan tetap dilakukan SciPy.</p>
+      </header>
+      <div class="console">
+        <div class="context-bar">
+          <div><span>Konteks kalkulator</span><strong id="aiContext">Belum ada perhitungan</strong></div>
+          <div><span>Konteks simulasi</span><strong id="aiSimContext">Belum ada simulasi</strong></div>
+        </div>
+        <p class="notice" id="aiStatus" hidden></p>
+        <div class="chips" id="aiTasks">
+          <button type="button" data-task="explain">Jelaskan hasil</button>
+          <button type="button" data-task="interpret">Interpretasi</button>
+          <button type="button" data-task="concept">Konsep distribusi</button>
+          <button type="button" data-task="conclude">Rangkum &amp; simpulkan</button>
+          <button type="button" data-task="compare">Simulasi vs teori</button>
+          <button type="button" data-task="apply">Contoh penerapan</button>
+          <button type="button" data-task="case">Buat soal studi kasus</button>
+          <button type="button" data-task="discuss">Soal + pembahasan</button>
+        </div>
+        <div class="log" id="aiLog" aria-live="polite"></div>
+        <form class="prompt" id="aiForm">
+          <label class="visually-hidden" for="aiQuestion">Pertanyaan</label>
+          <input id="aiQuestion" maxlength="500" placeholder="Tanya sesuatu tentang hasil ini...">
+          <button class="btn btn-accent" type="submit">Kirim</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========== PANDUAN ========== -->
+    <section class="view" id="view-panduan">
+      <header class="view-head">
+        <h1>Panduan Pembelajaran</h1>
+        <p>Materi ringkas, contoh soal, dan sumber rujukan untuk tiap distribusi.</p>
+      </header>
+      <div class="reader">
+        <nav class="toc" id="guideToc" aria-label="Daftar materi"></nav>
+        <article class="lesson" id="guideBody"></article>
+      </div>
+    </section>
+
+    <!-- ========== TENTANG ========== -->
+    <section class="view" id="view-tentang">
+      <header class="view-head"><h1>Tentang Aplikasi</h1></header>
+      <div class="about">
+        <p>PROBSTAT LAB adalah aplikasi web pembelajaran distribusi probabilitas untuk mata kuliah Pemodelan dan Simulasi.</p>
+        <dl>
+          <dt>Tampilan</dt><dd>HTML5, CSS3, JavaScript vanilla, Plotly.js</dd>
+          <dt>Server</dt><dd>Python, Flask, NumPy, SciPy</dd>
+          <dt>AI</dt><dd>Google Gemini API (hanya untuk penjelasan dan soal)</dd>
+          <dt>Cara kerja</dt><dd>Browser mengirim parameter ke server, server memvalidasi dan menghitung, lalu browser menggambar hasilnya.</dd>
+          <dt>Batasan</dt><dd>Jawaban AI bisa keliru; cocokkan selalu dengan hasil kalkulator.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ai.js') }}"></script>
+</body>
+</html>
